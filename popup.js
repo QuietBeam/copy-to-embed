@@ -35,7 +35,7 @@ const createRuleElement = (site, replace) => {
   siteInput.type = "text";
   siteInput.className = "site";
   siteInput.value = site;
-  siteInput.maxLength = MAX_RULE_LENGTH;
+  siteInput.setAttribute("maxlength", MAX_RULE_LENGTH);
 
   const arrow = document.createTextNode(" → ");
 
@@ -43,7 +43,7 @@ const createRuleElement = (site, replace) => {
   replaceInput.type = "text";
   replaceInput.className = "replace";
   replaceInput.value = replace;
-  replaceInput.maxLength = MAX_RULE_LENGTH;
+  replaceInput.setAttribute("maxlength", MAX_RULE_LENGTH);
 
   const deleteBtn = document.createElement("button");
   deleteBtn.className = "deleteRule";
@@ -91,7 +91,11 @@ const saveSettings = () => {
       hasInvalid = true;
       return;
     }
-    if (rules[site]) {
+    // Case-insensitive duplicate check
+    const duplicate = Object.keys(rules).some(
+      existing => existing.toLowerCase() === site.toLowerCase()
+    );
+    if (duplicate) {
       hasInvalid = true;
       return;
     }
@@ -198,3 +202,7 @@ document.getElementById("restoreDefaults").addEventListener("click", () => {
 });
 
 loadSettings();
+
+// Set maxlength on "add new rule" inputs from the single constant
+newSiteInput.setAttribute("maxlength", MAX_RULE_LENGTH);
+newReplaceInput.setAttribute("maxlength", MAX_RULE_LENGTH);
