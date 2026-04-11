@@ -20,5 +20,6 @@
     "96": "icon.svg",
     "128": "icon.svg"
   },
-  "web_accessible_resources": ["style.css", "icon.svg"]
+  "content_security_policy": "script-src 'self'; object-src 'self';",
+  "web_accessible_resources": ["icon.svg"]
 }
