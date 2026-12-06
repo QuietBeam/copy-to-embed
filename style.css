@@ -123,8 +123,22 @@ button.primary:hover {
   margin-top: 16px;
 }
 
+input[type="text"].invalid {
+  border-color: var(--delete-button-background);
+}
+
 #status {
   margin-top: 16px;
   font-size: 0.9em;
   color: #28a745;
+}
+
+#status.error {
+  color: var(--delete-button-background);
+}
+
+#restore-status {
+  margin: 10px 0 0 0;
+  font-size: 0.9em;
+  color: #ffc107;
 }

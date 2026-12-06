@@ -8,13 +8,11 @@
 </head>
 <body>
   <div class="container">
-    <!--move buttons up because i don't know how to make this popup bigger-->
-  <button id="selectLinkBtn" class="primary">Select Link to Transform</button>
-      <div class="actions">
+    <div class="actions">
       <button id="save" class="primary">Save All</button>
       <button id="restoreDefaults">Restore Defaults</button>
     </div>
-    <div><p id="restore-status" class="hidden" style="margin-top: 10px; color: #ffc107;"></p></div>
+    <p id="restore-status"></p>
     <div id="status"></div>
     <hr>
     <h3>Custom Link Rules</h3>
@@ -26,7 +24,7 @@
       <input id="newSite" type="text" placeholder="e.g. youtube.com">
       <input id="newReplace" type="text" placeholder="e.g. customyoutube.com">
     </div>
-    <div class="actions" style="margin-top: 10px;">
+    <div class="actions">
       <button id="addRule" class="primary">Add Rule & Save All</button>
       <button id="clearNewRule">Clear</button>
     </div>
@@ -42,6 +40,7 @@
 
     <hr>
   </div>
+  <script src="common.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

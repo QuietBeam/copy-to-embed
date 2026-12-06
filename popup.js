@@ -4,12 +4,17 @@ const newReplaceInput = document.getElementById("newReplace");
 const statusEl = document.getElementById("status");
 const restoreStatus = document.getElementById("restore-status");
 
-const defaultRules = {
-  "instagram.com": "ddinstagram.com",
-  "reddit.com": "vxreddit.com",
-  "tiktok.com": "vxtiktok.com",
-  "vm.tiktok.com": "vm.tfxktok.com",
-  "x.com": "fixupx.com",
+const HOSTNAME_HINT = "Both values must be hostnames, e.g. x.com";
+
+newSiteInput.maxLength = MAX_HOSTNAME;
+newReplaceInput.maxLength = MAX_HOSTNAME;
+
+let statusTimer;
+const showStatus = (msg, isError = false) => {
+  clearTimeout(statusTimer);
+  statusEl.textContent = msg;
+  statusEl.classList.toggle("error", isError);
+  statusTimer = setTimeout(() => (statusEl.textContent = ""), isError ? 4000 : 2000);
 };
 
 const createRuleElement = (site, replace) => {
@@ -19,6 +24,7 @@ const createRuleElement = (site, replace) => {
   const siteInput = document.createElement("input");
   siteInput.type = "text";
   siteInput.className = "site";
+  siteInput.maxLength = MAX_HOSTNAME;
   siteInput.value = site;
 
   const arrow = document.createTextNode(" → ");
@@ -26,6 +32,7 @@ const createRuleElement = (site, replace) => {
   const replaceInput = document.createElement("input");
   replaceInput.type = "text";
   replaceInput.className = "replace";
+  replaceInput.maxLength = MAX_HOSTNAME;
   replaceInput.value = replace;
 
   const deleteBtn = document.createElement("button");
@@ -41,7 +48,6 @@ const createRuleElement = (site, replace) => {
   return el;
 };
 
-
 const renderRules = (rules) => {
   rulesForm.innerHTML = "";
   Object.entries(rules).forEach(([site, replace]) =>
@@ -51,82 +57,87 @@ const renderRules = (rules) => {
 
 const loadSettings = () => {
   browser.storage.local.get(["rules", "notificationsEnabled"]).then(data => {
-    renderRules(data.rules || defaultRules);
+    // No rules in storage means the background script is running with none, so
+    // write the defaults rather than only displaying them.
+    if (!data.rules) browser.storage.local.set({ rules: DEFAULT_RULES });
+    renderRules(data.rules || DEFAULT_RULES);
     document.getElementById("notificationsEnabled").checked = data.notificationsEnabled !== false;
-  });
+  }).catch(err => console.error("Failed to load settings:", err));
 };
 
+// Nothing is saved unless every row is valid, so a typo can't silently drop a
+// rule the user believes is active. Duplicates are compared on the normalised
+// host, because "x.com" and "www.x.com" collapse to the same matching key and
+// one would silently shadow the other.
 const saveSettings = () => {
+  const containers = [...rulesForm.querySelectorAll(".rule-container")];
+  if (containers.length > MAX_RULES) {
+    return showStatus(`Too many rules (max ${MAX_RULES}).`, true);
+  }
+
   const rules = {};
-  rulesForm.querySelectorAll(".rule-container").forEach(c => {
-    const site = c.querySelector(".site").value.trim();
-    const replace = c.querySelector(".replace").value.trim();
-    if (site && replace) rules[site] = replace;
+  const seen = new Set();
+  let invalid = 0;
+
+  containers.forEach(c => {
+    const siteEl = c.querySelector(".site");
+    const replaceEl = c.querySelector(".replace");
+    const site = siteEl.value.trim();
+    const replace = replaceEl.value.trim();
+
+    const key = normalizeHost(site);
+    const siteBad = !isValidRuleHost(site) || seen.has(key);
+    const replaceBad = !isValidHostname(replace);
+    siteEl.classList.toggle("invalid", siteBad);
+    replaceEl.classList.toggle("invalid", replaceBad);
+
+    if (siteBad || replaceBad) {
+      invalid++;
+      return;
+    }
+    seen.add(key);
+    rules[site] = replace;
   });
+
+  if (invalid) {
+    return showStatus(
+      `${invalid} rule${invalid > 1 ? "s" : ""} highlighted: both sides must be a hostname like x.com, and sites can't repeat.`,
+      true
+    );
+  }
+
   browser.storage.local.set({
     rules,
     notificationsEnabled: document.getElementById("notificationsEnabled").checked
   }).then(() => {
     restoreStatus.textContent = "";
-    statusEl.textContent = "Settings saved!";
-    setTimeout(() => (statusEl.textContent = ""), 2000);
+    showStatus("Settings saved!");
+  }).catch(err => {
+    console.error("Failed to save settings:", err);
+    showStatus("Could not save settings.", true);
   });
 };
-
-document.getElementById("selectLinkBtn").addEventListener("click", async () => {
-  const showStatus = (msg, timeout = 3000) => {
-    statusEl.textContent = msg;
-    setTimeout(() => (statusEl.textContent = ""), timeout);
-  };
-
-  try {
-    const { rules: storedRules } = await browser.storage.local.get("rules");
-    const rules = storedRules || defaultRules;
-
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    if (!tab) return;
-
-    let hostname;
-    try {
-      hostname = new URL(tab.url).hostname.toLowerCase();
-    } catch {
-      return showStatus("Cannot access the page URL.", 2000);
-    }
-
-    const matches = Object.keys(rules).some(ruleHost => {
-      const rule = ruleHost.toLowerCase();
-      return hostname === rule || hostname.endsWith("." + rule);
-    });
-
-    if (!matches) return showStatus("This page's host isn't covered by any rule.", 2500);
-
-    try {
-      await browser.tabs.sendMessage(tab.id, { action: "startSelectLink", rules });
-    } catch {
-      try {
-        await browser.tabs.executeScript(tab.id, { file: "selectLink.js" });
-        await browser.tabs.sendMessage(tab.id, { action: "startSelectLink", rules });
-      } catch (err) {
-        console.error("Failed to activate selector:", err);
-        showStatus("Cannot activate selector on this page: " + (err.message || err));
-      }
-    }
-  } catch (err) {
-    console.error(err);
-    showStatus("Unexpected error: " + (err.message || err));
-  }
-});
-
 
 document.getElementById("addRule").addEventListener("click", () => {
   const site = newSiteInput.value.trim();
   const replace = newReplaceInput.value.trim();
-  if (site && replace) {
-    rulesForm.appendChild(createRuleElement(site, replace));
-    saveSettings();
-    newSiteInput.value = "";
-    newReplaceInput.value = "";
+
+  if (!site || !replace) return showStatus("Both fields are required.", true);
+  if (!isValidRuleHost(site) || !isValidHostname(replace)) {
+    return showStatus(HOSTNAME_HINT, true);
   }
+  if (rulesForm.querySelectorAll(".rule-container").length >= MAX_RULES) {
+    return showStatus(`Maximum of ${MAX_RULES} rules reached.`, true);
+  }
+  const key = normalizeHost(site);
+  const exists = [...rulesForm.querySelectorAll(".site")]
+    .some(i => normalizeHost(i.value.trim()) === key);
+  if (exists) return showStatus("A rule for this site already exists.", true);
+
+  rulesForm.appendChild(createRuleElement(site, replace));
+  saveSettings();
+  newSiteInput.value = "";
+  newReplaceInput.value = "";
 });
 
 document.getElementById("clearNewRule").addEventListener("click", () => {
@@ -137,7 +148,7 @@ document.getElementById("clearNewRule").addEventListener("click", () => {
 document.getElementById("save").addEventListener("click", saveSettings);
 
 document.getElementById("restoreDefaults").addEventListener("click", () => {
-  renderRules(defaultRules);
+  renderRules(DEFAULT_RULES);
   restoreStatus.textContent = "You need to click Save All to apply the reset to default settings";
 });
 

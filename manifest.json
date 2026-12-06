@@ -2,12 +2,21 @@
   "manifest_version": 2,
   "name": "Copy to Embed",
   "description": "Right-click a link or page to copy a Discord-embeddable version",
-  "version": "1.3",
+  "version": "1.4",
   "author": "Quiet Beam",
-  "homepage_url": "https://github.com/QuietBeam/copy-to-embed",
-  "permissions": ["contextMenus", "clipboardWrite", "activeTab", "storage", "notifications"],
+  "homepage_url": "https://github.com/QuietBeam/click-to-embed",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "click-to-embed@quietbeam",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": ["contextMenus", "clipboardWrite", "storage", "notifications"],
   "background": {
-    "scripts": ["background.js"]
+    "scripts": ["common.js", "background.js"]
   },
   "browser_action": {
     "default_popup": "popup.html",
@@ -19,6 +28,5 @@
     "48": "icon.svg",
     "96": "icon.svg",
     "128": "icon.svg"
-  },
-  "web_accessible_resources": ["style.css", "icon.svg"]
+  }
 }
