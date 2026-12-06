@@ -1,3 +1,7 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
 // Shared by the background script and the popup so that the bundled rules,
 // hostname validation, and the transform itself can never drift apart.
 // Nothing here touches the `browser` API, so it is directly testable (test.js).

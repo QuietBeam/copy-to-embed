@@ -4,7 +4,7 @@
   "description": "Right-click a link or page to copy a Discord-embeddable version",
   "version": "1.4",
   "author": "Quiet Beam",
-  "homepage_url": "https://github.com/QuietBeam/click-to-embed",
+  "homepage_url": "https://github.com/QuietBeam/copy-to-embed",
   "browser_specific_settings": {
     "gecko": {
       "id": "click-to-embed@quietbeam",

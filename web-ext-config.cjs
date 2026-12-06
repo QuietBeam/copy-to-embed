@@ -6,7 +6,7 @@ module.exports = {
     "tags.md",
     "main.md",
     "README.md",
-    "license.md",
+    "LICENSE",
     "amo-submission.md",
     "web-ext-config.cjs",
   ],

@@ -35,10 +35,8 @@ Upload: `web-ext-artifacts/copy_to_embed-1.4.zip` (rebuild with `npx web-ext bui
 >   tfxktok.com, kkinstagram.com, vxreddit.com). The extension never contacts
 >   them. It only writes the rewritten URL to the clipboard.
 > - Tests for the rule matcher and the background script: `node test.js` in the
->   repository (https://github.com/QuietBeam/click-to-embed).
+>   repository (https://github.com/QuietBeam/copy-to-embed).
 
-(Commit and push before uploading so this line is true. `common.js` and
-`test.js` are not on GitHub yet.)
 
 ## Listing
 
@@ -57,8 +55,5 @@ so the preview works.
   to your clipboard.
 
 **Categories:** Social & Communication. Optionally also Photos, Music & Videos.
-**License:** your choice. `license.md` is a copy of AMO's license list, not an
-actual license, and the repo has no LICENSE file. MIT or MPL 2.0 is the usual
-pick for a small add-on. Whichever you pick, add a matching LICENSE file to
-the repo.
+**License:** Mozilla Public License 2.0 (see `LICENSE` in the repo).
 **Privacy policy:** none needed (no data collected).
