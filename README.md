@@ -12,13 +12,14 @@ This is a browser extension for Firefox that converts social media links into em
 
 Requires Firefox 140 or later (desktop).
 
-<!-- TODO: replace with the addons.mozilla.org link once the listing is approved. -->
+Install it from **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/copy-to-embed/)**.
 
-1.  Navigate to the [**Releases**](https://github.com/QuietBeam/copy-to-embed/releases/latest) page of this repository.
-2.  Download the latest `.xpi` file
-3.  In Firefox, open the `about:addons` page.
-4.  Drag and drop the downloaded `.xpi` file onto the Add-ons page.
-5.  Click **"Add"** to confirm the installation.
+To install a build by hand instead:
+
+1.  Download the latest `.xpi` file from the [**Releases**](https://github.com/QuietBeam/copy-to-embed/releases/latest) page of this repository.
+2.  In Firefox, open the `about:addons` page.
+3.  Drag and drop the downloaded `.xpi` file onto the Add-ons page.
+4.  Click **"Add"** to confirm the installation.
 
 ## Usage
 
