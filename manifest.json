@@ -7,7 +7,7 @@
   "homepage_url": "https://github.com/QuietBeam/copy-to-embed",
   "browser_specific_settings": {
     "gecko": {
-      "id": "click-to-embed@quietbeam",
+      "id": "{17333d72-18cd-491a-af11-4006e491637d}",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]

@@ -4,12 +4,10 @@ Upload: `web-ext-artifacts/copy_to_embed-1.4.zip` (rebuild with `npx web-ext bui
 
 ## Before uploading
 
-- **Add-on ID.** The manifest now pins `click-to-embed@quietbeam`. Earlier versions
-  (1.1–1.3) had no ID, so if any were signed on AMO they got an auto-assigned
-  one. If an entry already exists in the Developer Hub, put *its* ID in
-  `manifest.json` and upload as a new version of that entry, or existing users
-  are stranded on a separate add-on. The version must also be higher than any
-  version already uploaded there.
+- **Add-on ID.** The manifest pins `{17333d72-18cd-491a-af11-4006e491637d}`,
+  the ID AMO auto-assigned to the existing listing (from an earlier version that
+  had no ID). Upload as a new version of that entry. The version must be higher
+  than any version already uploaded there.
 - **Platforms.** Tick Firefox only, not Android. Android has no context menus,
   so the extension does nothing there.
 - **Source code.** Not needed. Nothing is minified, bundled or generated.
